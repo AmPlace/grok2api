@@ -151,6 +151,7 @@ type BuildProviderConfig struct {
 	TokenAuth             string   `yaml:"tokenAuth"`
 	UserAgent             string   `yaml:"userAgent"`
 	ResponseHeaderTimeout Duration `yaml:"-"`
+	ForcedReasoningEffort string   `yaml:"-"`
 }
 
 // DefaultBuildFallbackBaseURL 是主 Build API 对可回退推理操作 403 时探测的 XAI API 根地址。
@@ -356,6 +357,11 @@ func (c Config) Validate() error {
 	}
 	if c.Server.MaxConcurrentRequests < 1 || c.Server.MaxConcurrentRequests > 100000 {
 		return errors.New("server.maxConcurrentRequests 必须在 1 到 100000 之间")
+	}
+	switch strings.ToLower(strings.TrimSpace(c.Provider.Build.ForcedReasoningEffort)) {
+	case "", "low", "medium", "high":
+	default:
+		return errors.New("provider.build.forcedReasoningEffort 必须为空或 low、medium、high")
 	}
 	for _, item := range []struct {
 		name  string

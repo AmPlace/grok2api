@@ -35,13 +35,27 @@ func TestSettingsResponseDoesNotExposeManualStatsigValue(t *testing.T) {
 }
 
 func TestSettingsResponseIncludesBuildTokenAuth(t *testing.T) {
-	response := newSettingsResponse(settingsapp.Snapshot{Config: settingsapp.EditableConfig{ProviderBuild: settingsapp.ProviderBuildConfig{TokenAuth: "xai-grok-cli"}}})
+	response := newSettingsResponse(settingsapp.Snapshot{Config: settingsapp.EditableConfig{ProviderBuild: settingsapp.ProviderBuildConfig{TokenAuth: "xai-grok-cli", ForcedReasoningEffort: "low"}}})
 	data, err := json.Marshal(response)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(data), `"tokenAuth":"xai-grok-cli"`) || !strings.Contains(string(data), `"tokenAuthConfigured":true`) {
 		t.Fatalf("settings response lost Build token auth: %s", data)
+	}
+	if !strings.Contains(string(data), `"forcedReasoningEffort":"low"`) {
+		t.Fatalf("settings response lost forced reasoning effort: %s", data)
+	}
+}
+
+func TestLegacySettingsRequestMayOmitForcedBuildReasoningEffort(t *testing.T) {
+	var dto settingsConfigDTO
+	if err := json.Unmarshal([]byte(`{"providerBuild":{"responseHeaderTimeout":"5m"}}`), &dto); err != nil {
+		t.Fatal(err)
+	}
+	input := dto.toApplication()
+	if input.ProviderBuild.ForcedReasoningEffortProvided {
+		t.Fatal("missing forced reasoning effort was treated as an explicit update")
 	}
 }
 

@@ -55,14 +55,15 @@ type frontendConfigDTO struct {
 }
 
 type providerBuildConfigDTO struct {
-	BaseURL               string `json:"baseURL"`
-	FallbackBaseURL       string `json:"fallbackBaseURL"`
-	ClientVersion         string `json:"clientVersion"`
-	ClientIdentifier      string `json:"clientIdentifier"`
-	TokenAuth             string `json:"tokenAuth"`
-	TokenAuthConfigured   bool   `json:"tokenAuthConfigured"`
-	UserAgent             string `json:"userAgent"`
-	ResponseHeaderTimeout string `json:"responseHeaderTimeout"`
+	BaseURL               string  `json:"baseURL"`
+	FallbackBaseURL       string  `json:"fallbackBaseURL"`
+	ClientVersion         string  `json:"clientVersion"`
+	ClientIdentifier      string  `json:"clientIdentifier"`
+	TokenAuth             string  `json:"tokenAuth"`
+	TokenAuthConfigured   bool    `json:"tokenAuthConfigured"`
+	UserAgent             string  `json:"userAgent"`
+	ResponseHeaderTimeout string  `json:"responseHeaderTimeout"`
+	ForcedReasoningEffort *string `json:"forcedReasoningEffort,omitempty"`
 }
 
 type providerWebConfigDTO struct {
@@ -183,7 +184,9 @@ func (value settingsConfigDTO) toApplication() settingsapp.EditableConfig {
 			BaseURL: value.ProviderBuild.BaseURL, FallbackBaseURL: value.ProviderBuild.FallbackBaseURL,
 			ClientVersion: value.ProviderBuild.ClientVersion, ClientIdentifier: value.ProviderBuild.ClientIdentifier,
 			TokenAuth: value.ProviderBuild.TokenAuth, UserAgent: value.ProviderBuild.UserAgent,
-			ResponseHeaderTimeout: value.ProviderBuild.ResponseHeaderTimeout,
+			ResponseHeaderTimeout:         value.ProviderBuild.ResponseHeaderTimeout,
+			ForcedReasoningEffort:         optionalString(value.ProviderBuild.ForcedReasoningEffort),
+			ForcedReasoningEffortProvided: value.ProviderBuild.ForcedReasoningEffort != nil,
 		},
 		ProviderWeb: settingsapp.ProviderWebConfig{
 			BaseURL: value.ProviderWeb.BaseURL, QuotaTimeout: value.ProviderWeb.QuotaTimeout,
@@ -258,6 +261,7 @@ func newSettingsResponse(value settingsapp.Snapshot) settingsResponse {
 				TokenAuth:           config.ProviderBuild.TokenAuth,
 				TokenAuthConfigured: strings.TrimSpace(config.ProviderBuild.TokenAuth) != "", UserAgent: config.ProviderBuild.UserAgent,
 				ResponseHeaderTimeout: config.ProviderBuild.ResponseHeaderTimeout,
+				ForcedReasoningEffort: stringPointer(config.ProviderBuild.ForcedReasoningEffort),
 			},
 			ProviderWeb: providerWebConfigDTO{
 				BaseURL: config.ProviderWeb.BaseURL, QuotaTimeout: config.ProviderWeb.QuotaTimeout,

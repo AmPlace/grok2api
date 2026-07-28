@@ -82,6 +82,7 @@ type ProviderBuildConfig struct {
 	TokenAuth             string
 	UserAgent             string
 	ResponseHeaderTimeout time.Duration
+	ForcedReasoningEffort string
 }
 
 // RoutingConfig 定义会话粘性、冷却和故障切换边界。

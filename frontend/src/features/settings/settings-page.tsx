@@ -111,6 +111,19 @@ export function SettingsPage() {
               <SettingsField controlId="provider-token-auth" label={t("settings.provider.tokenAuth")} description={t("settings.provider.tokenAuthHelp")} error={form.formState.errors.providerBuild?.tokenAuth?.message}><Input id="provider-token-auth" autoComplete="off" {...form.register("providerBuild.tokenAuth")} /></SettingsField>
               <SettingsField controlId="provider-user-agent" label={t("settings.provider.userAgent")} description={t("settings.provider.userAgentHelp")} error={form.formState.errors.providerBuild?.userAgent?.message}><Input id="provider-user-agent" {...form.register("providerBuild.userAgent")} /></SettingsField>
               <SettingsField controlId="provider-response-header-timeout" label={t("settingsBuildTransport.responseHeaderTimeout")} description={t("settingsBuildTransport.responseHeaderTimeoutHelp")} error={form.formState.errors.providerBuild?.responseHeaderTimeout?.message}><Controller control={form.control} name="providerBuild.responseHeaderTimeout" render={({ field }) => <DurationInput id="provider-response-header-timeout" value={field.value} onChange={field.onChange} />} /></SettingsField>
+              <SettingsField controlId="provider-forced-reasoning-effort" label={t("settingsBuildTransport.forcedReasoningEffort")} description={t("settingsBuildTransport.forcedReasoningEffortHelp")} error={form.formState.errors.providerBuild?.forcedReasoningEffort?.message}>
+                <Controller control={form.control} name="providerBuild.forcedReasoningEffort" render={({ field }) => (
+                  <Select value={field.value || "inherit"} onValueChange={(value) => field.onChange(value === "inherit" ? "" : value)}>
+                    <SelectTrigger id="provider-forced-reasoning-effort"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="inherit">{t("settingsBuildTransport.followClient")}</SelectItem>
+                      <SelectItem value="low">low</SelectItem>
+                      <SelectItem value="medium">medium</SelectItem>
+                      <SelectItem value="high">high</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )} />
+              </SettingsField>
             </div>
           </SettingsSection>
           </SettingsPane>

@@ -67,6 +67,7 @@ export const settingsSchema = z.object({
     tokenAuthConfigured: z.boolean(),
     userAgent: z.string().trim().min(1),
     responseHeaderTimeout: buildResponseHeaderDuration,
+    forcedReasoningEffort: z.enum(["", "low", "medium", "high"]),
   }),
   providerWeb: z.object({
     baseURL: z.url().refine((value) => value.startsWith("https://")),
@@ -163,7 +164,7 @@ export type SettingsForm = z.infer<typeof settingsSchema>;
 export function toSettingsForm(config: SettingsConfigDTO): SettingsForm {
   return {
     server: config.server,
-    providerBuild: { ...config.providerBuild, responseHeaderTimeout: parseDuration(config.providerBuild.responseHeaderTimeout) },
+    providerBuild: { ...config.providerBuild, forcedReasoningEffort: config.providerBuild.forcedReasoningEffort ?? "", responseHeaderTimeout: parseDuration(config.providerBuild.responseHeaderTimeout) },
     providerWeb: {
       ...config.providerWeb,
       statsigManualValue: "",

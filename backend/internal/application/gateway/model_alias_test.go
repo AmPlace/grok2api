@@ -62,6 +62,26 @@ func TestRewriteAliasedModelAppliesOperationEffort(t *testing.T) {
 	}
 }
 
+func TestForcedBuildReasoningEffortOverridesAliasesWithoutAffectingOtherProviders(t *testing.T) {
+	service := &Service{}
+	service.UpdateForcedBuildReasoningEffort(" LOW ")
+
+	if got := service.reasoningEffort(account.ProviderBuild, "grok-4.5", "high"); got != "low" {
+		t.Fatalf("Build effort = %q, want low", got)
+	}
+	if got := service.reasoningEffort(account.ProviderWeb, "grok-4.5", "high"); got != "high" {
+		t.Fatalf("Web effort = %q, want high", got)
+	}
+	if got := service.reasoningEffort(account.ProviderBuild, "grok-build-0.1", ""); got != "" {
+		t.Fatalf("unsupported Build effort = %q, want empty", got)
+	}
+
+	service.UpdateForcedBuildReasoningEffort("")
+	if got := service.reasoningEffort(account.ProviderBuild, "grok-4.5", "high"); got != "high" {
+		t.Fatalf("cleared Build effort = %q, want high", got)
+	}
+}
+
 func TestRewriteAliasedMessagesPinsAndDisablesReasoningEndToEnd(t *testing.T) {
 	request := []byte(`{
 		"model":"grok-4.3-high",

@@ -160,6 +160,7 @@ type Service struct {
 	selector             *Selector
 	responses            repository.ResponseRepository
 	maxAttempts          atomic.Int64
+	forcedBuildReasoning atomic.Pointer[string]
 	buildForbiddenReauth atomic.Pointer[buildForbiddenReauthPolicy]
 	requestTimeout       atomic.Int64
 	mediaJobs            repository.MediaJobRepository
@@ -230,6 +231,28 @@ func (s *Service) UpdateBuildForbiddenReauthPolicy(enabled bool, codes []string)
 		}
 	}
 	s.buildForbiddenReauth.Store(policy)
+}
+
+// UpdateForcedBuildReasoningEffort atomically changes the hidden Build-only
+// reasoning override. An empty value restores client-controlled effort.
+func (s *Service) UpdateForcedBuildReasoningEffort(value string) {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "" {
+		s.forcedBuildReasoning.Store(nil)
+		return
+	}
+	s.forcedBuildReasoning.Store(&value)
+}
+
+func (s *Service) reasoningEffort(provider accountdomain.Provider, publicModel, aliasEffort string) string {
+	if provider != accountdomain.ProviderBuild {
+		return aliasEffort
+	}
+	forced := s.forcedBuildReasoning.Load()
+	if forced == nil || !modeldomain.SupportsReasoningEffort(publicModel, *forced) {
+		return aliasEffort
+	}
+	return *forced
 }
 
 func (s *Service) shouldInvalidateBuildForbidden(failure *UpstreamFailure) bool {
@@ -621,8 +644,9 @@ func (s *Service) createResponseAt(ctx context.Context, input Input, path string
 	}
 	publicModel := modeldomain.ExternalPublicID(route.Provider, route.PublicID)
 	input.PublicModel = publicModel
-	if aliasEffort != "" {
-		input.Body, err = rewriteAliasedModel(input.Body, publicModel, aliasEffort, operation)
+	reasoningEffort := s.reasoningEffort(route.Provider, publicModel, aliasEffort)
+	if reasoningEffort != "" {
+		input.Body, err = rewriteAliasedModel(input.Body, publicModel, reasoningEffort, operation)
 		if err != nil {
 			return nil, err
 		}

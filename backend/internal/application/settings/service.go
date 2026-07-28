@@ -20,13 +20,15 @@ var (
 
 // ProviderBuildConfig 是管理接口使用的 Provider 可编辑输入。
 type ProviderBuildConfig struct {
-	BaseURL               string
-	FallbackBaseURL       string
-	ClientVersion         string
-	ClientIdentifier      string
-	TokenAuth             string
-	UserAgent             string
-	ResponseHeaderTimeout string
+	BaseURL                       string
+	FallbackBaseURL               string
+	ClientVersion                 string
+	ClientIdentifier              string
+	TokenAuth                     string
+	UserAgent                     string
+	ResponseHeaderTimeout         string
+	ForcedReasoningEffort         string
+	ForcedReasoningEffortProvided bool
 }
 
 // ProviderBuildRecommendation 表示当前网关已完成兼容回归的 Grok Build 协议基线。
@@ -299,6 +301,7 @@ func applyDomainConfig(base config.Config, value settingsdomain.Config) config.C
 		ClientVersion: value.ProviderBuild.ClientVersion, ClientIdentifier: value.ProviderBuild.ClientIdentifier,
 		TokenAuth: value.ProviderBuild.TokenAuth, UserAgent: value.ProviderBuild.UserAgent,
 		ResponseHeaderTimeout: config.Duration(value.ProviderBuild.ResponseHeaderTimeout),
+		ForcedReasoningEffort: strings.ToLower(strings.TrimSpace(value.ProviderBuild.ForcedReasoningEffort)),
 	}
 	if value.ProviderBuild.ResponseHeaderTimeout <= 0 {
 		base.Provider.Build.ResponseHeaderTimeout = config.Duration(settingsdomain.DefaultBuildResponseHeaderTimeout)
@@ -405,6 +408,7 @@ func toDomainConfig(value config.Config) settingsdomain.Config {
 			ClientVersion: value.Provider.Build.ClientVersion, ClientIdentifier: value.Provider.Build.ClientIdentifier,
 			TokenAuth: value.Provider.Build.TokenAuth, UserAgent: value.Provider.Build.UserAgent,
 			ResponseHeaderTimeout: value.Provider.Build.ResponseHeaderTimeout.Value(),
+			ForcedReasoningEffort: value.Provider.Build.ForcedReasoningEffort,
 		},
 		ProviderWeb: settingsdomain.ProviderWebConfig{
 			BaseURL: value.Provider.Web.BaseURL, QuotaTimeout: value.Provider.Web.QuotaTimeout.Value(),
@@ -490,6 +494,9 @@ func mergeEditable(current config.Config, input EditableConfig) (config.Config, 
 		next.Provider.Build.TokenAuth = tokenAuth
 	}
 	next.Provider.Build.UserAgent = strings.TrimSpace(input.ProviderBuild.UserAgent)
+	if input.ProviderBuild.ForcedReasoningEffortProvided {
+		next.Provider.Build.ForcedReasoningEffort = strings.ToLower(strings.TrimSpace(input.ProviderBuild.ForcedReasoningEffort))
+	}
 	next.Provider.Web.BaseURL = strings.TrimSpace(input.ProviderWeb.BaseURL)
 	next.Provider.Web.StatsigMode = strings.TrimSpace(input.ProviderWeb.StatsigMode)
 	next.Provider.Web.StatsigSignerURL = strings.TrimSpace(input.ProviderWeb.StatsigSignerURL)
@@ -596,7 +603,9 @@ func toEditable(cfg config.Config) EditableConfig {
 			BaseURL: cfg.Provider.Build.BaseURL, FallbackBaseURL: config.NormalizeBuildFallbackBaseURL(cfg.Provider.Build.FallbackBaseURL),
 			ClientVersion: cfg.Provider.Build.ClientVersion, ClientIdentifier: cfg.Provider.Build.ClientIdentifier,
 			TokenAuth: cfg.Provider.Build.TokenAuth, UserAgent: cfg.Provider.Build.UserAgent,
-			ResponseHeaderTimeout: cfg.Provider.Build.ResponseHeaderTimeout.String(),
+			ResponseHeaderTimeout:         cfg.Provider.Build.ResponseHeaderTimeout.String(),
+			ForcedReasoningEffort:         cfg.Provider.Build.ForcedReasoningEffort,
+			ForcedReasoningEffortProvided: true,
 		},
 		ProviderWeb: ProviderWebConfig{
 			BaseURL: cfg.Provider.Web.BaseURL, QuotaTimeout: cfg.Provider.Web.QuotaTimeout.String(),
